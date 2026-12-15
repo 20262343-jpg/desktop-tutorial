@@ -1,11 +1,13 @@
 let pets = JSON.parse(localStorage.getItem("pets")) || [];
 let records = JSON.parse(localStorage.getItem("records")) || [];
 let schedules = JSON.parse(localStorage.getItem("schedules")) || [];
+let weightLogs = JSON.parse(localStorage.getItem("weightLogs")) || [];
 
 function saveData(){
     localStorage.setItem("pets",JSON.stringify(pets));
     localStorage.setItem("records",JSON.stringify(records));
     localStorage.setItem("schedules", JSON.stringify(schedules));
+    localStorage.setItem("weightLogs", JSON.stringify(weightLogs));
 }
 function addPet(){
     const name =
@@ -292,7 +294,149 @@ function initCalendar(){
     checkScheduleAlerts();
     setInterval(checkScheduleAlerts, 30000);
 }
+function addWeight(){
+    const petId = document.getElementById("weightPet").value;
+    const date = document.getElementById("weightDate").value;
+    const weight = Number(
+        document.getElementById("weightValue").value
+    );
+    if(petId === ""){
+        alert("반려동물을 선택해주세요.");
+        return;
+    }
+    if(date === ""){
+        alert("측정 날짜를 선택해주세요.");
+        return;
+    }
+    if(!Number.isFinite(weight) || weight <= 0){
+        alert("올바른 체중을 입력해주세요.");
+        return;
+    }
+    weightLogs.push({
+        id: Date.now(),
+        petId: Number(petId),
+        date: date,
+        weight: weight
+    });
+    saveData();
+    document.getElementById("weightValue").value = "";
+    renderWeightList();
+    renderWeightChart();
+    alert("체중 기록이 저장되었습니다.");
+}
+function initWeightPage(){
+    const weightPet = document.getElementById("weightPet");
+    const chartPet = document.getElementById("chartPet");
+    if(!weightPet || !chartPet) return;
+    pets.forEach(pet => {
+        const option1 = document.createElement("option");
+        option1.value = pet.id;
+        option1.textContent = pet.name;
+        const option2 = document.createElement("option");
+        option2.value = pet.id;
+        option2.textContent = pet.name;
+        weightPet.appendChild(option1);
+        chartPet.appendChild(option2);
+    });
+    document.getElementById("weightDate").value =
+        new Date().toLocaleDateString("en-CA");
+    renderWeightList();
+}
+let weightChart = null;
+function renderWeightChart(){
+    const select = document.getElementById("chartPet");
+    if(!select) return;
+    const petId = Number(select.value);
+    const canvas = document.getElementById("weightChart");
+    if(weightChart){
+        weightChart.destroy();
+        weightChart = null;
+    }
+    if(!petId) return;
+    const filteredLogs = weightLogs
+        .filter(log => log.petId === petId)
+        .sort((a, b) => a.date.localeCompare(b.date));
+    const labels = filteredLogs.map(log => log.date);
+    const weights = filteredLogs.map(log => log.weight);
+    weightChart = new Chart(canvas, {
+        type: "line",
+        data: {
+            labels: labels,
+
+            datasets: [{
+                label: "체중 (kg)",
+                data: weights,
+                borderWidth: 3,
+                tension: 0.3,
+                fill: false
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: {
+                    display: true
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: false,
+                    title: {
+                        display: true,
+                        text: "체중 (kg)"
+                    }
+                },
+                x: {
+                    title: {
+                        display: true,
+                        text: "측정 날짜"
+                    }
+                }
+            }
+        }
+    });
+}
+function renderWeightList(){
+    const list = document.getElementById("weightList");
+    if(!list) return;
+    list.innerHTML = "";
+    if(weightLogs.length === 0){
+        list.innerHTML = "<p>등록된 체중 기록이 없습니다.</p>";
+        return;
+    }
+    const sortedLogs = [...weightLogs].sort(
+        (a, b) => b.date.localeCompare(a.date)
+    );
+    sortedLogs.forEach(log => {
+        const pet = pets.find(p => p.id === log.petId);
+        const card = document.createElement("div");
+        card.className = "card";
+        const info = document.createElement("p");
+        info.textContent =
+            (pet ? pet.name : "삭제된 동물") +
+            " / " + log.date +
+            " / " + log.weight + "kg";
+        const deleteButton = document.createElement("button");
+        deleteButton.textContent = "삭제하기";
+        deleteButton.onclick = function(){
+            deleteWeight(log.id);
+        };
+        card.appendChild(info);
+        card.appendChild(deleteButton);
+        list.appendChild(card);
+    });
+}
+function deleteWeight(id){
+    if(!confirm("이 체중 기록을 삭제하시겠습니까?")){
+        return;
+    }
+    weightLogs = weightLogs.filter(log => log.id !== id);
+    saveData();
+    renderWeightList();
+    renderWeightChart();
+}
 initCalendar();
 renderPets();
 loadPetSelect();
 renderRecords();
+initWeightPage();
