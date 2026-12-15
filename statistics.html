@@ -1,0 +1,66 @@
+
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>체중 변화 그래프 - PetCare</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header>
+        <div class="logo">PetCare</div>
+        <nav>
+            <a href="index.html">홈</a>
+            <a href="register.html">등록</a>
+            <a href="pets.html">목록</a>
+            <a href="record.html">기록추가</a>
+            <a href="history.html">기록조회</a>
+            <a href="calendar.html">일정관리</a>
+            <a href="statistics.html">체중 통계</a>
+        </nav>
+    </header>
+    <div class="container">
+        <h2>체중 변화 관리</h2>
+        <h3>체중 기록 추가</h3>
+        <select id="weightPet">
+            <option value="">반려동물 선택</option>
+        </select>
+        <label for="weightDate">측정 날짜</label>
+        <input type="date" id="weightDate">
+        <label for="weightValue">체중 (kg)</label>
+        <input type="number" id="weightValue" placeholder="예: 4.5" min="0.01" step="0.01">
+        <button onclick="addWeight()">체중 기록 저장</button>
+        <hr>
+        <h3>체중 변화 그래프</h3>
+        <select id="chartPet" onchange="renderWeightChart()">
+            <option value="">반려동물 선택</option>
+        </select>
+        <div class="card">
+            <canvas id="weightChart"></canvas>
+        </div>
+        <h3>체중 기록 목록</h3>
+        <div id="weightList" class="grid"></div>
+    </div>
+    <footer>
+        <div class="footer-container">
+            <div class="footer-box">
+                <h3>PetCare</h3>
+                <p>반려동물 건강 관리 서비스</p>
+            </div>
+            <div class="footer-box">
+                <h3>Menu</h3>
+                <a href="index.html">홈</a>
+                <a href="pets.html">목록</a>
+                <a href="calendar.html">일정관리</a>
+                <a href="statistics.html">체중 통계</a>
+            </div>
+        </div>
+        <div class="copyright">
+            © 2026 PetCare Project
+        </div>
+    </footer>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
