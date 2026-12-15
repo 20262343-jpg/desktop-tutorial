@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>건강 관리 일정 - PetCare</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header>
+        <div class="logo">PetCare</div>
+        <nav>
+            <a href="index.html">홈</a>
+            <a href="register.html">등록</a>
+            <a href="pets.html">목록</a>
+            <a href="record.html">기록추가</a>
+            <a href="history.html">기록조회</a>
+            <a href="calendar.html">일정관리</a>
+        </nav>
+    </header>
+    <div class="container">
+        <h2>건강 관리 일정</h2>
+        <h3>새 일정 등록</h3>
+        <select id="schedulePet">
+            <option value="">반려동물 선택</option>
+        </select>
+        <select id="scheduleType">
+            <option value="예방접종">예방접종</option>
+            <option value="병원 방문">병원 방문</option>
+            <option value="구충">구충</option>
+            <option value="목욕">목욕</option>
+            <option value="미용">미용</option>
+            <option value="기타">기타</option>
+        </select>
+        <input type="text"
+               id="scheduleTitle"
+               placeholder="일정 내용 입력">
+        <label for="scheduleDate">날짜와 시간</label>
+        <input type="datetime-local" id="scheduleDate">
+        <button onclick="addSchedule()">일정 등록</button>
+        <hr>
+        <h3>등록된 일정</h3>
+        <div id="scheduleList" class="grid"></div>
+    </div>
+    <footer>
+        <div class="footer-container">
+            <div class="footer-box">
+                <h3>PetCare</h3>
+                <p>반려동물 건강 관리 서비스</p>
+            </div>
+            <div class="footer-box">
+                <h3>Menu</h3>
+                <a href="index.html">홈</a>
+                <a href="register.html">등록</a>
+                <a href="pets.html">목록</a>
+                <a href="record.html">기록추가</a>
+                <a href="history.html">기록조회</a>
+                <a href="calendar.html">일정관리</a>
+            </div>
+            <div class="footer-box">
+                <h3>Project</h3>
+                <p>HTML</p>
+                <p>CSS</p>
+                <p>JavaScript</p>
+            </div>
+        </div>
+        <div class="copyright">
+            © 2026 PetCare Project
+        </div>
+    </footer>
+    <script src="app.js"></script>
+</body>
+</html>
