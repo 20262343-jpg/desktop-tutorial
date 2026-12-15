@@ -435,8 +435,91 @@ function deleteWeight(id){
     renderWeightList();
     renderWeightChart();
 }
-initCalendar();
+function renderDashboard(){
+    const totalPets = document.getElementById("totalPets");
+    if(!totalPets) return;
+    document.getElementById("totalPets").textContent =
+        pets.length + "마리";
+    document.getElementById("totalRecords").textContent =
+        records.length + "건";
+    const upcoming = schedules.filter(schedule =>
+        !schedule.completed &&
+        new Date(schedule.dateTime).getTime() > Date.now()
+    );
+    document.getElementById("totalSchedules").textContent =
+        upcoming.length + "건";
+    document.getElementById("totalWeights").textContent =
+        weightLogs.length + "건";
+    renderUpcomingSchedules();
+    renderRecentRecords();
+}
+function renderUpcomingSchedules(){
+    const area = document.getElementById("upcomingSchedules");
+    if(!area) return;
+    area.innerHTML = "";
+    const upcoming = schedules
+        .filter(schedule =>
+            !schedule.completed &&
+            new Date(schedule.dateTime).getTime() > Date.now()
+        )
+        .sort((a, b) =>
+            new Date(a.dateTime) - new Date(b.dateTime)
+        )
+        .slice(0, 3);
+    if(upcoming.length === 0){
+        area.innerHTML = "<p>예정된 일정이 없습니다.</p>";
+        return;
+    }
+    upcoming.forEach(schedule => {
+        const pet = pets.find(p => p.id === Number(schedule.petId));
+        const card = document.createElement("div");
+        card.className = "card";
+        const title = document.createElement("h3");
+        title.textContent = schedule.title;
+        const petName = document.createElement("p");
+        petName.textContent =
+            "반려동물 : " + (pet ? pet.name : "삭제된 동물");
+        const date = document.createElement("p");
+        date.textContent =
+            "일정 : " + schedule.dateTime.replace("T", " ");
+        const type = document.createElement("p");
+        type.textContent = "종류 : " + schedule.type;
+        card.append(title, petName, date, type);
+        area.appendChild(card);
+    });
+}
+function renderRecentRecords(){
+    const area = document.getElementById("recentRecords");
+    if(!area) return;
+    area.innerHTML = "";
+    const recent = [...records]
+        .sort((a, b) =>
+            String(b.date).localeCompare(String(a.date))
+        )
+        .slice(0, 3);
+    if(recent.length === 0){
+        area.innerHTML = "<p>등록된 건강 기록이 없습니다.</p>";
+        return;
+    }
+    recent.forEach(record => {
+        const pet = pets.find(p => p.id == record.petId);
+        const card = document.createElement("div");
+        card.className = "card";
+        const name = document.createElement("h3");
+        name.textContent = pet ? pet.name : "삭제된 동물";
+        const date = document.createElement("p");
+        date.textContent = "날짜 : " + record.date;
+        const meal = document.createElement("p");
+        meal.textContent = "식사 : " + record.meal;
+        const activity = document.createElement("p");
+        activity.textContent = "기록 : " + record.activity;
+        card.append(name, date, meal, activity);
+        area.appendChild(card);
+    });
+}
 renderPets();
 loadPetSelect();
 renderRecords();
+initCalendar();
 initWeightPage();
+renderDashboard();
